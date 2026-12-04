@@ -78,3 +78,10 @@ function showVoteSuccess() {
     }
     if (!modal.open) modal.showModal();
 }
+
+function compartilharWhatsApp() {
+ const url = 'https://roneibh.github.io/amigos-anthor/';
+ const mensagem = '🎄 *AMIGOS ANTHOR 2026*\nEscolha o restaurante, a data e o horário da nossa confraternização!\n\n' + url;
+ window.open('https://wa.me/?text=' + encodeURIComponent(mensagem), '_blank', 'noopener,noreferrer');
+}
+document.getElementById('shareWhatsApp').addEventListener('click', compartilharWhatsApp);
