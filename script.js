@@ -1,0 +1,66 @@
+const places=[["Rancho do Léo", "Mantiqueira • Venda Nova", "R$ 62,90 (referência)", "Pizza e churrasco", "pizza"], ["Tudo na Brasa", "Castelo", "A consultar", "Pizza e churrasco", "pizza2"], ["Boi na Brasa", "Mantiqueira • Venda Nova", "R$ 79,90 (referência)", "Churrasco", "carne"], ["Casarão de Minas", "Pampulha", "A consultar", "Pizza", "pizza2"], ["Sal e Brasa", "Pampulha", "A consultar", "Churrasco", "carne2"], ["Pizzaria Guarani", "Região Norte", "A consultar", "Pizza", "pizza"], ["Stelio’s", "Região Norte", "A consultar", "Pizza e churrasco", "pizza2"], ["Pizzaiolo", "Cidade Nova", "A consultar", "Pizza e churrasco", "pizza"], ["Baby Beef", "Cidade Nova", "A consultar", "Churrasco", "carne"], ["Rosa de Saron", "Santa Luzia", "A consultar", "Pizza", "pizza2"], ["Pizza 12 Palmital", "Santa Luzia", "A consultar", "Pizza", "pizza"]];
+const dates=['08/12/2026 • Terça','09/12/2026 • Quarta','10/12/2026 • Quinta','15/12/2026 • Terça','16/12/2026 • Quarta','17/12/2026 • Quinta','14/12/2026 • Segunda','18/12/2026 • Sexta'],hours=['18h','19h','20h','21h'];
+const $=id=>document.getElementById(id);let votes=[];
+async function rpc(fn, body = {}) {
+    const c = window.ANTHOR;
+    if (!c?.url?.startsWith('https://') || !c.key || c.key.includes('COLE')) throw Error('Configure o Supabase em config.js.');
+    const headers = {apikey: c.key, 'Content-Type': 'application/json'};
+    if (c.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + c.key;
+    const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {method:'POST', headers, body:JSON.stringify(body)});
+    const raw = await r.text();
+    let data = null;
+    if (raw.trim()) {
+        try { data = JSON.parse(raw); } catch { throw Error('Resposta inválida do Supabase (HTTP ' + r.status + ').'); }
+    }
+    if (!r.ok) throw Error(data?.message || 'Erro HTTP ' + r.status);
+    return data;
+}
+const regions=['Venda Nova','Histórico','Venda Nova','Pampulha','Pampulha','Norte','Norte','Cidade Nova','Cidade Nova','Santa Luzia','Santa Luzia'];
+const photos=["https://static.ifood-static.com.br/image/upload/t_medium/logosgde/537b18f7-8561-4613-b089-318b1e2abc2d/202103151347_niQ3_i.jpg", "", "https://boinabrasabh.com.br/wp-content/uploads/elementor/thumbs/IMAGEM-SOBRE-NOS-qrvm02cm3qmd0q6kzfecssh8qi0diejimfijrj25qg.png", "https://www.ibelohorizonte.net/wp-content/uploads/2020/07/3334_CasaraoDeMinas-09.jpg", "https://www.bz.arq.br/assets/img/portfolio/projetos/bz-arquitetos-salebrasa-bh-03-167.jpg", "https://www.commendo.com.br/public/images/galeria/pg210474.jpg", "https://lh5.googleusercontent.com/p/AF1QipMHKXBx6Ib--iOQfAzNpPDZDDAEIWnkbDBuJaod=w650-h486-k-no", "https://img02.restaurantguru.com/ce4d-Pizzaiolo-Cidade-Nova-pizza.jpg", "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/2b/08/30/20171103-154227-largejpg.jpg?h=-1&s=1&w=1200", "https://storage.googleapis.com/prod-cardapio-web/uploads/company/logo/10860/dc4bd28bCaptura_de_tela_2024-07-29_095944.png", "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80"];
+const order=[3,4,5,6,0,2,7,8,9,10];
+const mapLink=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[0]+' '+p[1]+' MG');
+$('places').innerHTML=order.map(i=>{const p=places[i];return `<article class="restaurant" data-region="${regions[i]}" data-kind="${p[3].toLowerCase()}"><div class="photo"><img src="${photos[i]||'imagens/'+p[4]+'.svg'}" loading="lazy" referrerpolicy="no-referrer" alt="${i===10?'Foto ilustrativa de pizza':i===9?'Logotipo do estabelecimento':'Imagem publicada do restaurante'}" onerror="this.onerror=null;this.src='imagens/${p[4]}.svg';this.alt='Ilustração de comida'"><a class="photo-source" href="${mapLink(p)}" target="_blank" rel="noopener">Ver fotos e local ↗</a>${i===10?'<small style="position:absolute;bottom:4px;left:6px;background:#fff;color:#222;padding:3px">Foto ilustrativa</small>':i===9?'<small style="position:absolute;bottom:4px;left:6px;background:#fff;color:#222;padding:3px">Logotipo</small>':''}</div><div class="info"><small>${regions[i]}</small><strong>${p[0]}</strong><small>${p[1]}</small><div class="price">${p[2]}</div><small>${p[3]} • confirmar rodízio</small><p><label><input type="radio" name="place" value="${i}" required>Selecionar</label></p></div></article>`}).join('');
+function filter(){const region=$('region').value,kind=$('kind').value;let count=0;document.querySelectorAll('#places article').forEach(el=>{el.hidden=!( (!region||el.dataset.region===region)&&(!kind||el.dataset.kind.includes(kind)));if(!el.hidden)count++});$('count').textContent=count+' opções visíveis';}
+$('region').onchange=filter;$('kind').onchange=filter;filter();
+function choices(id,name,items){$(id).innerHTML=items.map((v,i)=>`<label class="choice"><input type="radio" name="${name}" value="${i}" required>${v}</label>`).join('')}$('dates').innerHTML=[6,3,4,5,7].map(i=>`<label class="choice"><input type="radio" name="date" value="${i}" required>${dates[i]}</label>`).join('');choices('hours','hour',hours);
+function show(results){$('vote').hidden=results;$('results').hidden=!results;$('voteTab').classList.toggle('active',!results);$('resultTab').classList.toggle('active',results);if(results)renderResults()}
+$('voteTab').onclick=()=>show(false);$('resultTab').onclick=()=>show(true);
+$('vote').onsubmit=async e=>{e.preventDefault();const data=new FormData(e.target),name=$('name').value.trim(),btn=e.target.querySelector('[type=submit]');if(!data.has('place')||!data.has('date')||!data.has('hour')||name.length<2){$('message').textContent='Preencha todos os campos.';return;}btn.disabled=true;$('message').textContent='Enviando...';try{await rpc('anthor_vote',{p_name:name,p_place:Number(data.get('place')),p_date:Number(data.get('date')),p_hour:Number(data.get('hour'))});e.target.reset();filter();$('message').textContent='Voto registrado!';show(true);showVoteSuccess()}catch(err){$('message').textContent=err.message==='duplicate key value violates unique constraint "anthor_votes_name_key"'?'Este nome já votou.':err.message}finally{btn.disabled=false}};
+async function renderResults(){const el=$('results');el.textContent='Carregando resultados...';try{votes=await rpc('anthor_results');if(!Array.isArray(votes))throw Error('A consulta anthor_results não retornou uma lista. Verifique a função no SQL Editor.');const total=votes.reduce((a,v)=>a+Number(v.n),0);const group=(title,items,k)=>`<h2>${title}</h2>`+items.map((v,i)=>{const n=votes.filter(x=>Number(x[k])===i).reduce((a,x)=>a+Number(x.n),0),p=total?Math.round(n/total*100):0;return `<div class="result"><strong>${v}</strong><div>${n} voto(s) · ${p}%</div><div class="bar"><div class="fill" style="width:${p}%"></div></div></div>`}).join('');el.innerHTML=`<h2>Resultados da enquete</h2><div class="result"><strong>${total} participante(s)</strong></div>`+group('Restaurantes',places.map((p,i)=>p[0]+(i===1?' (histórico)':'')),'place')+group('Datas',dates.map((d,i)=>i<3?d+' (histórico)':d),'date')+group('Horários',hours,'hour')+'<button id="refresh">Atualizar resultados</button>';$('refresh').onclick=renderResults}catch(err){el.textContent=err?.message || String(err) || 'Erro ao consultar resultados.';console.error(err)}}
+
+
+// Modal de confirmação: exibido somente após sucesso do Supabase.
+function showVoteSuccess() {
+    let modal = document.getElementById('voteSuccessModal');
+    if (!modal) {
+        const style = document.createElement('style');
+        style.textContent = `
+            #voteSuccessModal { border:0; border-radius:22px; padding:30px 24px;
+                width:min(390px, calc(100% - 32px)); box-sizing:border-box;
+                background:#fff; color:#20332b; text-align:center;
+                box-shadow:0 20px 70px #0004; font-family:system-ui,sans-serif; }
+            #voteSuccessModal::backdrop { background:rgba(12,30,22,.65); }
+            #voteSuccessModal .success-icon { display:grid; place-items:center;
+                margin:0 auto 18px; width:76px; height:76px; border-radius:50%;
+                background:#e3f5e9; color:#247447; font-size:44px; font-weight:bold; }
+            #voteSuccessModal h2 { margin:0 0 12px; font-size:24px; }
+            #voteSuccessModal p { line-height:1.6; margin:0 0 12px; }
+            #voteSuccessModal button { width:100%; border:0; border-radius:10px;
+                background:#24543b; color:white; padding:15px; font:inherit;
+                font-weight:700; cursor:pointer; margin-top:12px; }
+        `;
+        document.head.appendChild(style);
+        modal = document.createElement('dialog');
+        modal.id = 'voteSuccessModal';
+        modal.setAttribute('aria-labelledby', 'voteSuccessTitle');
+        modal.setAttribute('aria-describedby', 'voteSuccessDescription');
+        modal.innerHTML = `<div class="success-icon" aria-hidden="true">✓</div>
+            <h2 id="voteSuccessTitle">Voto computado com sucesso!</h2>
+            <p id="voteSuccessDescription">Seu voto foi registrado corretamente. Obrigado pela participação!</p>
+            <p>🎄 Amigos Anthor</p>
+            <button type="button" autofocus>Ver resultados</button>`;
+        document.body.appendChild(modal);
+        modal.querySelector('button').onclick = () => modal.close();
+    }
+    if (!modal.open) modal.showModal();
+}

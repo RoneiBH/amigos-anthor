@@ -1,0 +1,7 @@
+AMIGOS ANTHOR V4
+1. Guarde seu config.js atual e copie para esta pasta.
+2. No Supabase existente execute atualizar-v4.sql. Não apaga votos. Para banco novo use supabase.sql.
+3. Abra index.html pelo Live Server. Teste resultados e voto em opção nova.
+4. Publique a pasta no Netlify (index.html na raiz).
+IDs antigos preservados: 0 Rancho, 1 Tudo na Brasa (histórico), 2 Boi, 3 Casarão. Novos: 4 Sal e Brasa, 5 Pizzaria Guarani, 6 Stelio’s, 7 Pizzaiolo, 8 Baby Beef, 9 Rosa de Saron, 10 Pizza 12.
+Fotos externas de referência e ilustrações locais; fotos reais de todos não verificadas. Confirme estabelecimentos, preços e rodízios. Em Santa Luzia duas pizzarias. Não há autenticação; controle por nome não impede fraude.

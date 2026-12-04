@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Amigos Anthor | Confraternização</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="config.js"></script>
+    <script defer src="script.js"></script>
+</head>
+
+<body>
+    <header><span>✦ CONFRATERNIZAÇÃO 2026 ✦</span>
+        <h1>🎄 Amigos Anthor</h1>
+        <p>Boas amizades, bons momentos!</p>
+    </header>
+    <main>
+        <nav><button id="voteTab" class="active">Votação</button><button id="resultTab">Resultados</button></nav>
+        <p class="notice">DEZEMBRO 2026 • Belo Horizonte, MG</p>
+        <form id="vote">
+            <h2>Vamos celebrar juntos!</h2><label for="name">Seu nome completo</label><input id="name" required
+                maxlength="100" placeholder="Digite seu nome">
+            <h2>01. Escolha o restaurante</h2>
+            <div class="filters"><label>Região<select id="region">
+                        <option value="">Todas</option>
+                        <option>Pampulha</option>
+                        <option>Norte</option>
+                        <option>Venda Nova</option>
+                        <option>Cidade Nova</option>
+                        <option>Santa Luzia</option>
+                    </select></label><label>Rodízio<select id="kind">
+                        <option value="">Todos</option>
+                        <option value="pizza">Pizza</option>
+                        <option value="churrasco">Churrasco</option>
+                    </select></label></div>
+            <p id="count" aria-live="polite"></p>
+            <div id="places" class="grid"></div>
+            <p class="note">Imagens ilustrativas ou de referência; use os links para consultar fotos reais. Confirme
+                preços, dias e disponibilidade de rodízio antes de escolher.</p>
+            <h2>02. Melhor data</h2>
+            <div id="dates" class="grid"></div>
+            <h2>03. Melhor horário</h2>
+            <div id="hours" class="grid"></div><button class="submit" type="submit">Confirmar meu voto ✓</button>
+            <p id="message" role="status"></p>
+        </form>
+        <section id="results" hidden></section>
+    </main>
+    <footer>Amigos Anthor • Dezembro de 2026</footer>
+</body>
+
+</html>
